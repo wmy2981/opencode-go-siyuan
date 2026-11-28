@@ -2,7 +2,7 @@ node_modules
 dist
 package.zip
 
-# webpack 在仓库根目录的开发产物
+# Vite 在仓库根目录的开发产物
 index.js
 index.css
 /i18n

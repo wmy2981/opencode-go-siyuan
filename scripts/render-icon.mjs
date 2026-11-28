@@ -6,7 +6,7 @@
 //
 // 先按 4 倍密度栅格化再缩放，边缘比直接栅格化到目标尺寸更锐利。
 //
-// 软件内显示的图标不走这里：webpack 从 assets/provider-icon.svg 抽出图形与 viewBox
+// 软件内显示的图标不走这里：Vite 从 assets/provider-icon.svg 抽出图形与 viewBox
 // （__PROVIDER_ICON_*），index.ts 用 addIcons 注册成 sprite；该 SVG 同时作为资产随包分发。
 import fs from "node:fs";
 import path from "node:path";

@@ -27,7 +27,7 @@ export const PROVIDER_ICON_URL = "/plugins/" + PLUGIN_PACKAGE_NAME + "/provider-
 /**
  * 插件自身的 User-Agent 标识。
  *
- * 版本号由 webpack 在构建时从 `plugin.json` 注入（`__PLUGIN_VERSION__`），不在源码里写死：
+ * 版本号由 Vite 在构建时从 `plugin.json` 注入（`__PLUGIN_VERSION__`），不在源码里写死：
  * 版本号只维护 `package.json` 与 `plugin.json` 两处，CI 会校验二者一致（`.github/workflows/cd.yml`），
  * 因此运行时发出去的标识永远等于当前安装的插件版本。
  */

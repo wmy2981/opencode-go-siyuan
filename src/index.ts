@@ -40,7 +40,7 @@ const TOP_BAR_USAGE_ICON_ID = "iconOpenCodeGo";
 /**
  * 顶栏按钮的品牌图标。
  *
- * 图形与 `assets/provider-icon.svg`（供应商卡片加载的同一份官方 OpenCode 图标）同源：webpack
+ * 图形与 `assets/provider-icon.svg`（供应商卡片加载的同一份官方 OpenCode 图标）同源：Vite
  * 在构建时从该文件抽出内层图形与 viewBox 注入（`__PROVIDER_ICON_*`），源码里不再抄一份路径
  * 数据，官方图标换版本时不会漏改。经 `addIcons` 注册成 sprite 后由 `addTopBar` 以图标 id 引用，
  * 与思源内置图标走同一条渲染路径（尺寸交给宿主样式），图形自带背景与描边，不依赖主题的
