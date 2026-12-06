@@ -4,11 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
-- `npm run typecheck` — the only static check. There is no linter, formatter or test framework in this repo; do not add one unasked.
-- `npm run build` — production bundle into `dist/`, then `package.zip` (flat, no `dist/` prefix, because the marketplace reads files from the archive root).
-- `npm run dev` — watch build. It writes `index.js`, `index.css` and `i18n/` into the **repository root**, not `dist/` (all three are gitignored). A dev build is not what gets loaded into SiYuan.
-- `npm run icon` / `npm run preview` — regenerate `assets/icon.png` (160x160) and `assets/preview.png` (1024x768). `preview` drives Chromium through Playwright; run `npx playwright install chromium` once if the browser is missing.
-- Verification path: `npm run typecheck`, then `npm run build`, then unzip `package.zip` into `<workspace>/data/plugins/opencode-go-siyuan/` (`plugin.json` must sit directly inside it) and exercise it in SiYuan. `ACCEPTANCE.local.md` is the untracked manual checklist.
+- `pnpm run typecheck` — the only static check. There is no linter, formatter or test framework in this repo; do not add one unasked.
+- `pnpm run build` — production bundle into `dist/`, then `package.zip` (flat, no `dist/` prefix, because the marketplace reads files from the archive root).
+- `pnpm run dev` — watch build. It writes `index.js`, `index.css` and `i18n/` into the **repository root**, not `dist/` (all three are gitignored). A dev build is not what gets loaded into SiYuan.
+- `pnpm run icon` / `pnpm run preview` — regenerate `assets/icon.png` (160x160) and `assets/preview.png` (1024x768). `preview` drives Chromium through Playwright; run `pnpm exec playwright install chromium` once if the browser is missing.
+- Verification path: `pnpm run typecheck`, then `pnpm run build`, then unzip `package.zip` into `<workspace>/data/plugins/opencode-go-siyuan/` (`plugin.json` must sit directly inside it) and exercise it in SiYuan. `ACCEPTANCE.local.md` is the untracked manual checklist.
 
 ## Releasing
 

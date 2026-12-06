@@ -80,16 +80,16 @@
 ## 开发
 
 ```bash
-npm install
-npm run dev        # 监听构建，产物落在仓库根目录
-npm run typecheck  # tsc --noEmit
-npm run build      # 生成 dist/ 与 package.zip
-npm run icon       # assets/icon.svg  -> assets/icon.png（160x160，<= 64 KiB）
-npm run preview    # assets/preview.html -> assets/preview.png（1024x768，<= 512 KiB）
+pnpm install
+pnpm run dev        # 监听构建，产物落在仓库根目录
+pnpm run typecheck  # tsc --noEmit
+pnpm run build      # 生成 dist/ 与 package.zip
+pnpm run icon       # assets/icon.svg  -> assets/icon.png（160x160，<= 64 KiB）
+pnpm run preview    # assets/preview.html -> assets/preview.png（1024x768，<= 512 KiB）
 ```
 
-`npm run preview` 通过 Playwright 驱动 Chromium；若浏览器缺失，先执行一次
-`npx playwright install chromium`。
+`pnpm run preview` 通过 Playwright 驱动 Chromium；若浏览器缺失，先执行一次
+`pnpm exec playwright install chromium`。
 
 ## 许可与赞助
 

@@ -105,15 +105,15 @@ one installation-level id is sent for everything.
 ## Development
 
 ```bash
-npm install
-npm run dev        # watch build into the repository root
-npm run typecheck  # tsc --noEmit
-npm run build      # dist/ plus package.zip
-npm run icon       # assets/icon.svg  -> assets/icon.png (160x160, <= 64 KiB)
-npm run preview    # assets/preview.html -> assets/preview.png (1024x768, <= 512 KiB)
+pnpm install
+pnpm run dev        # watch build into the repository root
+pnpm run typecheck  # tsc --noEmit
+pnpm run build      # dist/ plus package.zip
+pnpm run icon       # assets/icon.svg  -> assets/icon.png (160x160, <= 64 KiB)
+pnpm run preview    # assets/preview.html -> assets/preview.png (1024x768, <= 512 KiB)
 ```
 
-`npm run preview` drives Chromium through Playwright; run `npx playwright install chromium` once if
+`pnpm run preview` drives Chromium through Playwright; run `pnpm exec playwright install chromium` once if
 the browser is missing.
 
 ## License and funding
