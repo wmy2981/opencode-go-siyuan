@@ -3,713 +3,307 @@
 <head>
 <meta charset="utf-8">
 <title>OpenCode Go · 插件预览图</title>
+<!--PREVIEW_STYLES-->
 <style>
-/*
- * 预览图取值说明：结构、类名、颜色、尺寸全部照抄思源内核前端，不自定义配色、不重画控件。
- * 顺序与思源 `app/src/assets/scss/base.scss` 的 @use 顺序保持一致，同优先级的规则才不会被写反。
- * - 变量与字体：app/appearance/themes/daylight/theme.css
- * - 重置与滚动条：app/src/assets/scss/util/_reset.scss、_scroll.scss
- * - 工具类：app/src/assets/scss/util/_function.scss（.fn__* / .ft__*）
- * - 图标：app/appearance/icons/litheness/icon.js（<symbol> 原样搬运）
- * - b3-label：component/_form.scss；b3-button：component/_button.scss
- * - 下拉/开关/对话框/卡片：component/_select.scss、_switch.scss、_dialog.scss、_card.scss
- * - block__icon：business/_block.scss；设置页布局：business/_config.scss
- * - 智能体输入区：business/_ai_agent.scss（标记取自 src/layout/dock/agent/AgentChat.ts）
- * - 供应商卡片标记：src/config/tabs/ai/aiProviderUi.ts（renderProviderCards）
- * - 设置项标记：src/plugin/Setting.ts（open）+ src/config/render/fragments.ts
- * - 插件自身的类（opencode-go-usage / -step / -check）：src/index.scss
- *
- * 只有下面三点是这张图自己的取舍，不是思源或插件的行为：
- * 1. 三块面板各自的宽度（思源里设置对话框是 760px、设置页内容更宽）按 1024x768 的画布分配；
- * 2. 设置面板画的是「内容滚到第一步」那一屏，底部停在自检列表的第一行之后，所以看不到标题里的风险提示；
- * 3. Tab 栏（.config__side）不在画面里，右侧设置页的四角都做成了圆角。
- */
-:root {
-  /* 主色 */
-  --b3-theme-primary: #3575f0;
-  --b3-theme-background: #fff;
-  --b3-theme-surface: #f6f6f6;
-  --b3-theme-surface-lighter: #e0e0e0;
-  --b3-theme-error: #d23f31;
-  /* 文字颜色 */
-  --b3-theme-on-primary: #fff;
-  --b3-theme-on-background: #222;
-  --b3-theme-on-surface: #5f6368;
-  --b3-theme-on-surface-light: rgba(95, 99, 104, .68);
-  /* 字体 */
-  --b3-font-family-default: BlinkMacSystemFont, Helvetica, "PingFang SC", "Luxi Sans", "DejaVu Sans", arial, "Microsoft Yahei", "Hiragino Sans GB", "Source Han Sans SC", sans-serif;
-  --b3-font-family: var(--b3-font-family-default);
-  --b3-font-size: 14px;
-  /* 背景 */
-  --b3-body-background: #EBECF0;
-  --b3-body-background-hl-opacity: 0.24;
-  --b3-body-background-hl: 219, 86%, 57%;
-  /* 线条与圆角 */
-  --b3-border-color: var(--b3-theme-surface-lighter);
-  --b3-border-radius: 6px;
-  --b3-border-radius-b: 12px;
-  /* 滚动条与图标悬浮底色 */
-  --b3-scroll-color: rgba(0, 0, 0, .2);
-  --b3-list-icon-hover: rgba(33, 34, 36, .1);
-  /* 菜单：下拉底图取菜单底色，与 --b3-select-background 配套 */
-  --b3-menu-background: var(--b3-theme-background);
-  /* 卡片文字色：自检结果的绿色 */
-  --b3-card-success-color: #006b04;
-  /* 下拉菜单底图 */
-  --b3-select-background: url("data:image/svg+xml;utf8,<svg fill='rgba(95, 99, 104, .68)' height='24' viewBox='0 0 24 24' width='24' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5'/><path d='M0 0h24v24H0z' fill='none'/></svg>") no-repeat right 2px center var(--b3-menu-background);
-  /* switch */
-  --b3-switch-background: #e1e3e1;
-  --b3-switch-border: var(--b3-theme-on-surface-light);
-  --b3-switch-hover: rgba(31, 31, 31, 0.06);
-  --b3-switch-checked: #fff;
-  --b3-switch-checked-background: var(--b3-theme-primary);
-  /* 阴影 */
-  --b3-point-shadow: 0 0 1px 0 rgba(0, 0, 0, .1), 0 0 2px 0 rgba(0, 0, 0, .2);
-  --b3-dialog-shadow: 0 8px 24px rgba(0, 0, 0, .2);
-  --b3-transition: all .2s cubic-bezier(0, 0, .2, 1) 0ms;
-  --b3-background-transition: background 20ms ease-in 0s;
-}
-
-/* ── util/_reset.scss ─────────────────────────────────────────────── */
-html { height: 100%; box-sizing: border-box; }
+/* 预览画布固定 1024x768；思源本体样式、图标与 src/index.scss 由 render-preview.mjs 自动注入。 */
 body {
-  text-rendering: optimizeLegibility;
+  width: 1024px;
+  height: 768px;
   margin: 0;
-  font-family: var(--b3-font-family);
-  color: var(--b3-theme-on-background);
-  background-color: var(--b3-body-background);
-  height: 100%;
-  box-sizing: border-box;
+  padding: 0;
   overflow: hidden;
-  /* main/_main.scss：body 上那层左上角的浅色光晕 */
-  background-image: radial-gradient(
-    ellipse 45% 20% at 0% 0%,
-    hsla(var(--b3-body-background-hl), calc(var(--b3-body-background-hl-opacity) * 0.5)) 0%,
-    transparent 100%
-  );
+  position: relative;
+  background-color: var(--b3-body-background, var(--b3-theme-surface));
 }
-p { margin: 0; }
-img { max-width: 100%; vertical-align: middle; border: 0; height: auto; overflow: hidden; }
-img:not(.emoji):not(.callout-img) { font-size: 12px; }
-button, input, select, textarea {
-  margin: 0;
-  font-size: 100%;
-  vertical-align: middle;
-  font-family: var(--b3-font-family);
-  outline: none;
-}
-button, input { line-height: normal; }
-button { cursor: pointer; -webkit-appearance: button; }
-svg { fill: currentColor; display: inline-block; }
 
-/* ── util/_scroll.scss ───────────────────────────────────────────── */
-::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-corner { background-color: transparent; }
-::-webkit-scrollbar-thumb {
-  box-sizing: content-box;
-  border: 4px solid transparent;
-  border-radius: var(--b3-border-radius);
-  box-shadow: inset 0 0 5px 5px var(--b3-scroll-color);
-  cursor: default;
+.toolbar {
+  padding-left: 5px;
+  width: 100%;
 }
-::-webkit-scrollbar-thumb:hover { border-width: 1px; }
 
-/* ── util/_function.scss ─────────────────────────────────────────── */
-.fn__ellipsis {
-  word-break: break-all;
-  -webkit-line-clamp: 1;
-  overflow: hidden !important;
-  text-overflow: ellipsis;
-  -webkit-box-orient: vertical;
-  display: -webkit-box;
+.layout {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  gap: 6px;
+  padding-right: 6px;
+  box-sizing: border-box;
 }
-.fn__space { width: 8px; display: inline-block; flex-shrink: 0; }
-.fn__hr { height: 8px; display: block; flex-shrink: 0; }
-.fn__flex { display: flex; }
-.fn__flex-center { align-self: center; }
-.fn__flex-1 { flex: 1; min-width: .1px; overflow: auto; min-height: .1px; }
-.fn__flex-column { min-height: 100%; display: flex; flex-direction: column; }
-.fn__block { width: 100%; }
-.fn__size200 { width: 200px; flex-shrink: 0; }
-.ft__breakword { word-break: break-word; }
 
-/* ── business/_block.scss（.block__icon） ────────────────────────── */
-.block__icon {
-  color: var(--b3-theme-on-surface);
-  cursor: pointer;
-  opacity: 0;
-  border: 0;
-  background: transparent;
+.layout__center {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--b3-theme-background);
+  border-radius: var(--b3-border-radius-b);
+  overflow: hidden;
+}
+
+.layout__center .config__tab-wrap {
+  border-radius: var(--b3-border-radius-b);
+  height: 100%;
+}
+
+.layout__center .config__tab-container {
+  padding: 20px 24px 24px;
+}
+
+.layout__agent {
+  width: 416px;
   flex-shrink: 0;
-  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--b3-theme-background);
+  border-radius: var(--b3-border-radius-b);
+  overflow: hidden;
+}
+
+.layout__agent .agent-chat__buttons {
+  gap: 4px;
+}
+
+.layout__agent .agent-chat__button-options {
+  gap: 4px;
+  overflow: visible;
+}
+
+.layout__agent .agent-chat__permission,
+.layout__agent .agent-chat__model-picker,
+.layout__agent .agent-chat__reasoning-effort {
+  flex: 0 0 auto;
+  padding: 4px 6px;
+}
+
+.agent-header {
   display: flex;
   align-items: center;
-  border-radius: var(--b3-border-radius);
-  transition: var(--b3-transition), opacity .3s cubic-bezier(0, 0, .2, 1) 0ms;
-  line-height: 16px;
-}
-.block__icon:hover:not([disabled]):not(.block__icon--text):not(.block__icon--warning) {
-  color: var(--b3-theme-on-background);
-  background-color: var(--b3-list-icon-hover);
-}
-.block__icon--show { opacity: 1; }
-.block__icon--show.block__icon[disabled] { opacity: .38; cursor: not-allowed; }
-.block__icon--warning:hover { color: var(--b3-theme-error); background-color: var(--b3-list-icon-hover); }
-.block__icon svg { height: 16px; width: 16px; }
-
-/* ── component/_form.scss（.b3-label） ───────────────────────────── */
-.b3-label {
+  gap: 8px;
+  padding: 10px 14px;
   border-bottom: 1px solid var(--b3-border-color);
-  padding: 16px 24px;
-  line-height: 20px;
-}
-.b3-label__text {
-  color: var(--b3-theme-on-surface);
-  font-size: 14px !important;
-  margin-top: 4px;
-  overflow: hidden !important;
-}
-.b3-label:last-child { border-bottom: 0; }
-
-/* ── component/_button.scss ──────────────────────────────────────── */
-.b3-button {
-  cursor: pointer;
-  color: var(--b3-theme-on-primary);
-  border-radius: var(--b3-border-radius);
-  line-height: 20px;
-  padding: 4px 8px;
-  background-color: var(--b3-theme-primary);
-  white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: box-shadow 280ms ease;
-  border: 0;
-  box-sizing: border-box;
-  text-align: center;
-}
-.b3-button svg { height: 16px; width: 16px; margin-right: 4px; flex-shrink: 0; }
-.b3-button--text { color: var(--b3-theme-primary); background-color: transparent; }
-.b3-button--cancel { color: var(--b3-theme-on-surface); background-color: transparent; }
-.b3-button--outline {
-  color: var(--b3-theme-primary);
-  box-shadow: inset 0 0 0 .6px var(--b3-theme-primary);
-  background-color: transparent;
-  text-decoration: none;
-}
-.b3-button--icon { padding: 4px 6px; }
-.b3-button--icon svg { margin-right: 0; }
-.b3-button:disabled { opacity: .38; cursor: not-allowed; }
-
-/* ── component/_select.scss ──────────────────────────────────────── */
-.b3-select {
-  border: 0;
-  border-radius: var(--b3-border-radius);
-  padding: 4px 26px 4px 8px;
-  box-sizing: border-box;
-  line-height: 20px;
-  color: var(--b3-theme-on-background);
-  transition: box-shadow 120ms 0ms cubic-bezier(0, 0, .2, 1), background-color .2s cubic-bezier(0, 0, .2, 1) 0ms;
-  height: 28px;
   font-size: 14px;
-  box-shadow: inset 0 0 0 1px var(--b3-border-color);
-  background: var(--b3-select-background);
-  appearance: none;
-  cursor: pointer;
-  overflow: hidden;
-}
-.b3-select--noborder { box-shadow: none; }
-
-/* ── component/_switch.scss ──────────────────────────────────────── */
-.b3-switch {
-  flex-shrink: 0;
-  -webkit-appearance: none;
-  width: 26px;
-  height: 16px;
-  border: 1px solid var(--b3-switch-border);
-  border-radius: var(--b3-border-radius-b);
-  margin: 0;
-  outline: none;
-  display: inline-block;
-  position: relative;
-  cursor: pointer;
-  background-color: var(--b3-switch-background);
-  overflow: inherit;
-  user-select: none;
-}
-.b3-switch::after {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 1;
-  content: "";
-  background-color: var(--b3-switch-border);
-  display: block;
-  left: 7px;
-  position: absolute;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  transition: left 80ms linear, background-color 80ms linear, width 80ms linear, height 80ms linear;
-}
-.b3-switch::before {
-  z-index: 2;
-  content: "";
-  left: 7px;
-  position: absolute;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: 20px;
-  height: 20px;
-  background-color: var(--b3-switch-hover);
-  display: none;
-  border-radius: 50%;
-  transition: background-color 80ms linear;
-}
-.b3-switch:checked { background-color: var(--b3-switch-checked-background); border-color: transparent; }
-.b3-switch:checked::after { background-color: var(--b3-switch-checked); height: 12px; width: 12px; }
-.b3-switch:checked::before, .b3-switch:checked::after { left: 17px; }
-
-/* ── component/_dialog.scss ──────────────────────────────────────── */
-.b3-dialog {
-  position: fixed;
-  top: 0;
-  left: 0;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  font-size: var(--b3-font-size);
-}
-.b3-dialog--open .b3-dialog__container { transform: none; opacity: 1; }
-.b3-dialog__container {
-  outline: none;
-  border-radius: var(--b3-border-radius-b);
-  background-color: var(--b3-theme-surface);
-  position: relative;
-  box-shadow: var(--b3-dialog-shadow);
-  display: flex;
-  flex-direction: column;
-  flex-grow: 0;
-  flex-shrink: 0;
-  box-sizing: border-box;
-  max-width: 88vw;
-  transform: scale(.8);
-  opacity: 0;
-  transition: opacity 75ms linear, transform 150ms 0ms cubic-bezier(0, 0, .2, 1);
-  border: 1px solid var(--b3-theme-surface-lighter);
-}
-.b3-dialog__header {
-  cursor: default;
-  padding: 9px 24px;
-  line-height: 24px;
-  font-size: 16px;
   font-weight: 500;
-  border-bottom: 1px solid var(--b3-theme-surface-lighter);
-}
-.b3-dialog__body { overflow: auto; flex: 1; display: flex; flex-direction: column; }
-.b3-dialog__content { padding: 16px 24px; word-break: break-all; flex: 1; overflow: auto; }
-.b3-dialog__action {
-  padding: 7px 24px;
-  border-top: 1px solid var(--b3-theme-surface-lighter);
-  display: flex;
-  flex-shrink: 0;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  box-sizing: border-box;
-  user-select: none;
+  color: var(--b3-theme-on-background);
 }
 
-/* ── component/_card.scss ────────────────────────────────────────── */
-.b3-card {
-  box-shadow: var(--b3-point-shadow) inset;
+.agent-header svg {
+  width: 16px;
+  height: 16px;
+  color: var(--b3-theme-on-surface);
+}
+
+.agent-messages {
+  flex: 1;
+  min-height: 0;
+  padding: 16px 16px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: hidden;
+}
+
+.agent-msg {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--b3-theme-on-background);
+}
+
+.agent-msg--user {
+  align-self: flex-end;
   background-color: var(--b3-theme-surface);
-  border-radius: var(--b3-border-radius);
-  overflow: hidden;
-  position: relative;
-  transition: var(--b3-background-transition);
-  cursor: pointer;
-  display: flex;
-}
-.b3-cards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 342px), 1fr)); }
-.b3-cards--nowrap { grid-template-columns: 1fr; }
-.b3-card__img { margin: 16px 0 16px 16px; }
-.b3-card__img img, .b3-card__img span {
-  height: 74px;
-  object-fit: cover;
-  border-radius: var(--b3-border-radius);
-  width: 74px;
-}
-.b3-card__info { padding: 16px 16px 0; line-height: 18px; }
-.b3-card__info--left { padding-bottom: 16px; padding-right: 8px; }
-.b3-card__desc {
-  color: var(--b3-theme-on-surface);
-  font-size: 12px;
-  text-autospace: normal;
-  margin-top: 8px;
-  max-height: 54px;
-  word-break: break-all;
-  -webkit-line-clamp: 3;
-  overflow: hidden !important;
-  text-overflow: ellipsis;
-  -webkit-box-orient: vertical;
-  display: -webkit-box;
-}
-.b3-card__actions {
-  display: flex;
-  box-sizing: border-box;
-  font-size: 12px;
-  line-height: 14px;
-  padding: 3px 11px 11px;
-}
-.b3-card__actions:not(.b3-card__actions--right) .block__icon svg { height: 12px; width: 12px; }
-.b3-card__actions--right { padding-left: 0; padding-bottom: 0; align-items: center; }
-.b3-card__actions--right .block__icon { margin-left: 8px; }
-
-/* ── business/_config.scss（设置页布局） ─────────────────────────── */
-.config__tab-wrap {
-  overflow: hidden;
-  box-sizing: border-box;
-  background-color: var(--b3-theme-background);
-  border-radius: 0 var(--b3-border-radius-b) var(--b3-border-radius-b) 0;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-}
-.config__tab-container {
-  overflow: auto;
-  box-sizing: border-box;
-  height: 100%;
-  padding: 24px;
-  scroll-padding-block: 24px;
-  flex-shrink: 0;
-}
-.config__tab-container > .config-group { margin-left: 0; margin-right: 0; }
-.config__tab-container > .config-group--first { margin-top: 0; }
-.config__tab-container > .config-group--first > .config-title { margin-top: 0; }
-.config__tab-container .b3-label:not(.b3-label--inner) { margin: 0 16px; padding: 16px 0; }
-.config__tab-container label.b3-label:not(.b3-label--inner) { cursor: pointer; }
-.config-group { margin: 24px; }
-.config-title { display: block; margin: 24px 16px 16px 16px; font-size: 15px; font-weight: bold; }
-.config-items { background-color: var(--b3-theme-surface); border-radius: var(--b3-border-radius-b); }
-.config-item.fn__flex, .config-item > .fn__flex { align-items: center; }
-.config-item__main { font-size: 14px; min-height: auto; overflow: visible; }
-
-/* ── business/_ai_agent.scss（智能体输入区） ─────────────────────── */
-.agent-chat__tokens .agent-chat__tokens-track { fill: none; stroke: var(--b3-scroll-color); }
-.agent-chat__tokens .agent-chat__tokens-arc {
-  fill: none;
-  stroke: var(--b3-theme-primary);
-  stroke-linecap: round;
-  transform: rotate(-90deg);
-  transform-origin: 50% 50%;
-}
-.agent-chat__input-area {
-  background: var(--b3-theme-background);
-  border: 1px solid var(--b3-border-color);
   border-radius: var(--b3-border-radius-b);
-  margin: 0 16px 12px;
-  padding: 8px;
-  flex-shrink: 0;
+  padding: 8px 12px;
+  max-width: 85%;
 }
-.agent-chat__composer-host { min-height: 40px; max-height: 120px; overflow-y: auto; cursor: text; }
-.agent-chat__buttons { display: flex; gap: 8px; margin-top: 8px; min-width: 0; }
-.agent-chat__button-options { display: flex; flex: 1; gap: 8px; min-width: 0; overflow: auto; }
-.agent-chat__button-options::-webkit-scrollbar { display: none; }
-.agent-chat__send { flex-shrink: 0; }
-.agent-chat__model-picker, .agent-chat__permission, .agent-chat__reasoning-effort {
-  display: inline-flex;
+
+.agent-msg--assistant {
+  color: var(--b3-theme-on-background);
+}
+
+.agent-msg__meta {
+  font-size: 12px;
+  color: var(--b3-theme-on-surface-light);
+  margin-bottom: 4px;
+}
+
+.agent-chat__composer-host {
+  min-height: 44px;
+  color: var(--b3-theme-on-surface-light);
+  font-size: 13px;
+  padding: 4px 6px;
+  box-sizing: border-box;
+}
+
+.status {
+  display: flex;
   align-items: center;
-  gap: 5px;
-  padding: 4px 8px;
-  background-image: none;
-  white-space: nowrap;
-  flex: 0 1 auto;
-  min-width: 30px;
-}
-.agent-chat__model-picker-icon,
-.agent-chat__permission-icon,
-.agent-chat__reasoning-effort-icon { height: 14px; width: 14px; color: var(--b3-theme-on-surface); flex-shrink: 0; }
-.agent-chat__model-picker-label,
-.agent-chat__permission-label,
-.agent-chat__reasoning-effort-label { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-
-/* ── src/index.scss（插件自己的样式） ───────────────────────────── */
-.opencode-go-usage {
-  margin: -6px 16px 6px;
-  overflow: hidden;
-  text-align: center;
-  color: var(--b3-theme-on-surface);
-  font-size: 12px;
-  line-height: 16px;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  cursor: pointer;
-  user-select: text;
-}
-.opencode-go-step { display: flex; align-items: center; gap: 12px; }
-.opencode-go-step--block { flex-direction: column; align-items: stretch; }
-.opencode-go-step--block > .b3-button { align-self: flex-start; }
-.opencode-go-step__status {
-  color: var(--b3-theme-on-surface);
-  font-size: 12px;
-  line-height: 18px;
-  opacity: 0.7;
-  word-break: break-all;
-}
-.opencode-go-check { display: flex; flex-direction: column; gap: 4px; font-size: 12px; line-height: 18px; }
-.opencode-go-check__row { display: flex; gap: 8px; }
-.opencode-go-check__label { flex: none; width: 96px; color: var(--b3-theme-on-surface); opacity: 0.7; }
-.opencode-go-check__value { flex: 1; user-select: text; }
-.opencode-go-check__value--ok { color: var(--b3-card-success-color); }
-.opencode-go-check__tip { font-weight: bold; }
-
-/* ── 预览图自己的排版（只有这里不是思源的东西） ─────────────────── */
-body { width: 1024px; height: 768px; }
-.board { position: absolute; inset: 24px; display: flex; flex-direction: column; gap: 20px; }
-.board__row { display: flex; gap: 20px; align-items: stretch; flex: 1; min-height: 0; }
-.shot--settings { width: 476px; flex: none; }/* 思源里 .b3-dialog 是铺满视口的定位层，这里只需要它的居中语义，所以退回静态盒 */
-.shot--settings > .b3-dialog { position: static; width: 100%; height: 100%; display: block; }
-.shot--settings .b3-dialog__container { width: 100%; height: 100%; }
-.shot--ai { flex: 1; min-width: 0; }
-/* 设置页的 Tab 栏（.config__side）不在这张预览里，左右两侧都做成圆角 */
-.shot--ai .config__tab-wrap { border-radius: var(--b3-border-radius-b); }
-.shot--chat { height: 134px; flex: none; }.shot--chat .shot__panel {
-  height: 100%;
+  width: 100%;
   box-sizing: border-box;
-  background-color: var(--b3-theme-background);
-  border-radius: var(--b3-border-radius-b);
+}
+
+.status__counter {
+  margin-left: auto;
   display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
+  gap: 12px;
+  padding-right: 8px;
 }
 </style>
 </head>
-<body>
-
-<!-- 图标：app/appearance/icons/litheness/icon.js 里的 <symbol> 原样搬运 -->
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" style="display:none" aria-hidden="true">
-  <symbol id="iconAdd" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
-  <symbol id="iconTrashcan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
-  <symbol id="iconImage" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol>
-  <symbol id="iconShieldCheck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
-  <symbol id="iconAtom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><path d="M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.54 4.52 9.87 6.54 11.9 4.5Z"/><path d="M15.7 15.7c4.52-4.54 6.54-9.87 4.5-11.9-2.03-2.04-7.36-.02-11.9 4.5-4.52 4.54-6.54 9.87-4.5 11.9 2.03 2.04 7.36.02 11.9-4.5Z"/></symbol>
-  <symbol id="iconBrain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18V5"/><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4"/><path d="M17.598 6.5A3 3 0 1 0 12 5a3 3 0 1 0-5.598 1.5"/><path d="M17.997 5.125a4 4 0 0 1 2.526 5.77"/><path d="M18 18a4 4 0 0 0 2-7.464"/><path d="M19.967 17.483A4 4 0 1 1 12 18a4 4 0 1 1-7.967-.517"/><path d="M6 18a4 4 0 0 1-2-7.464"/><path d="M6.003 5.125a4 4 0 0 0-2.526 5.77"/></symbol>
-  <symbol id="iconSend" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></symbol>
-</svg>
-
-<div class="board">
-
-  <div class="board__row">
-
-    <!-- 左：插件设置面板。思源原生 Dialog（plugin/Setting.ts）+ 插件的三步指引，控件全是 b3-* 原生类 -->
-    <section class="shot shot--settings">
-      <div class="b3-dialog b3-dialog--open">
-        <div class="b3-dialog__container">
-          <div class="b3-dialog__header">OpenCode Go</div>
-          <div class="b3-dialog__body">
-            <div class="b3-dialog__content">
-
-              <div class="b3-label config-item">
-                <div class="fn__block">
-                  <div class="config-name">1. 创建 OpenCode Go 供应商</div>
-                  <div class="b3-label__text">点右侧按钮，插件会在思源的「设置 - 人工智能」里创建这个供应商并写好必需的请求头；该端点上已经有条目时会直接沿用，绝不会重复创建。</div>
-                  <div class="fn__hr"></div>
-                  <div class="opencode-go-step fn__block">
-                    <button type="button" class="b3-button b3-button--outline fn__flex-center fn__size200" disabled>已创建</button>
-                    <span class="opencode-go-step__status">已存在 · https://opencode.ai/zen/go/v1</span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="b3-label config-item">
-                <div class="fn__block">
-                  <div class="config-name">2. 填写凭据</div>
-                  <div class="b3-label__text">点右侧按钮直接打开「设置 - 人工智能」并定位到这个供应商，在那里粘贴 API Key；模型可以在那里逐个手动添加，或者点下面的「添加所有可用模型」一次补齐。</div>
-                  <div class="fn__hr"></div>
-                  <div class="opencode-go-step fn__block">
-                    <button type="button" class="b3-button b3-button--outline fn__flex-center fn__size200">打开设置页</button>
-                    <span class="opencode-go-step__status">正常</span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="b3-label config-item">
-                <div class="fn__block">
-                  <div class="config-name">3. 检查</div>
-                  <div class="b3-label__text">点右侧按钮，插件会检查供应商、请求头、API Key、模型数量、会话变量与用量接口，结果显示在下面。</div>
-                  <div class="fn__hr"></div>
-                  <div class="opencode-go-step opencode-go-step--block fn__block">
-                    <button type="button" class="b3-button b3-button--outline fn__flex-center fn__size200">检查</button>
-                    <div class="opencode-go-check">
-                      <div class="opencode-go-check__row"><span class="opencode-go-check__label">供应商</span><span class="opencode-go-check__value ft__breakword">OpenCode Go · https://opencode.ai/zen/go/v1</span></div>
-                      <div class="opencode-go-check__row"><span class="opencode-go-check__label">缺失</span><span class="opencode-go-check__value ft__breakword opencode-go-check__value--ok">无</span></div>
-                      <div class="opencode-go-check__row"><span class="opencode-go-check__label">取值不同</span><span class="opencode-go-check__value ft__breakword opencode-go-check__value--ok">无</span></div>
-                      <div class="opencode-go-check__row"><span class="opencode-go-check__label">API Key</span><span class="opencode-go-check__value ft__breakword opencode-go-check__value--ok">正常</span></div>
-                      <div class="opencode-go-check__row"><span class="opencode-go-check__label">模型</span><span class="opencode-go-check__value ft__breakword">1</span></div>
-                      <div class="opencode-go-check__row"><span class="opencode-go-check__label">会话变量</span><span class="opencode-go-check__value ft__breakword">20260929210519-wu8r5xz</span></div>
-                      <div class="opencode-go-check__row"><span class="opencode-go-check__label">用量</span><span class="opencode-go-check__value ft__breakword opencode-go-check__value--ok">最后更新：3 分钟前</span></div>
-                      <div class="opencode-go-check__row"><span class="opencode-go-check__label"></span><span class="opencode-go-check__value ft__breakword opencode-go-check__tip">变量库里的 OPENCODE_GO_SESSION 由本插件维护，请不要删除或改名。</span></div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="b3-label config-item">
-                <div class="fn__block">
-                  <div class="config-name">添加所有可用模型</div>
-                  <div class="b3-label__text">从 OpenCode Go 端点（`/v1/models`）拉一份模型清单，把该供应商里还没有的补进去；已有同名模型不会重复添加，也不会改动你填的显示名与上下文长度。</div>
-                  <div class="fn__hr"></div>
-                  <button type="button" class="b3-button b3-button--outline fn__flex-center fn__size200 fn__block">添加所有可用模型</button>
-                </div>
-              </div>
-              <div class="b3-label config-item">
-                <div class="fn__block">
-                  <div class="config-name">修复供应商配置</div>
-                  <div class="b3-label__text">补齐缺失的必需请求头与端点、清理 API Key 里的空白/零宽字符；供应商被删掉时会重建，同端点已有条目则直接接管，不重复创建。</div>
-                  <div class="fn__hr"></div>
-                  <button type="button" class="b3-button b3-button--outline fn__flex-center fn__size200 fn__block">立即修复</button>
-                </div>
-              </div>
-
-              <label class="fn__flex b3-label config-item">
-                <div class="fn__flex-1 config-item__main">
-                  <div class="config-name">请求头策略</div>
-                  <div class="b3-label__text">x-opencode-session 的取值策略：开启后每段对话发送该对话自己的稳定 ID（在请求发出前写入变量）；关闭则统一发送下面的静态 ID。</div>
-                </div>
-                <span class="fn__space"></span>
-                <input class="b3-switch fn__flex-center" type="checkbox" checked>
-              </label>
-
-            </div>
-            <div class="b3-dialog__action">
-              <button class="b3-button b3-button--cancel">取消</button>
-              <div class="fn__space"></div>
-              <button class="b3-button b3-button--text">保存</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 右：思源原生的「设置 - 人工智能」。分组与条目顺序照抄 config/tabs/ai/aiTab.ts 的注册顺序 -->
-    <section class="shot shot--ai">
-      <div class="config__tab-wrap">
-        <div class="config__tab-container">
-
-          <div class="config-group config-group--first">
-            <div class="config-title">API 提供商</div>
-            <div class="config-items">
-              <div class="b3-label config-item" id="aiProviderCardsBlock">
-                <div class="fn__flex">
-                  <div class="fn__flex-1 config-item__main">
-                    <div class="config-name">API 提供商</div>
-                    <div class="b3-label__text">为每个提供商选择其支持的 API 类型</div>
-                  </div>
-                  <span class="fn__space"></span>
-                  <button class="b3-button b3-button--outline fn__flex-center fn__size200" data-action="addProvider">
-                    <svg class="b3-button__icon"><use xlink:href="#iconAdd"></use></svg>
-                    <span>添加提供商</span>
-                  </button>
-                </div>
-                <div class="fn__hr"></div>
-                <div id="aiProviderCards">
-                  <div class="b3-cards b3-cards--nowrap">
-                    <div class="b3-card" data-provider-id="opencode-go" data-action="openProvider">
-                      <div class="b3-card__img"><img src="provider-icon.svg" alt="OpenCode Go"></div>
-                      <div class="fn__flex-1 fn__flex-column">
-                        <div class="b3-card__info b3-card__info--left fn__flex-1">
-                          <div class="fn__ellipsis config-name">OpenCode Go</div>
-                          <div class="b3-card__desc">https://opencode.ai/zen/go/v1<br>1 模型名称</div>
-                        </div>
-                      </div>
-                      <div class="b3-card__actions b3-card__actions--right">
-                        <input class="b3-switch" data-action="toggleProvider" type="checkbox" checked aria-label="启用">
-                        <button class="block__icon block__icon--show block__icon--warning ariaLabel" data-action="deleteProvider" data-position="north" aria-label="删除"><svg><use xlink:href="#iconTrashcan"></use></svg></button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="config-group">
-            <div class="config-title">编辑器</div>
-            <div class="config-items">
-              <div class="fn__flex b3-label config-item">
-                <div class="fn__flex-1 config-item__main">
-                  <div class="config-name">默认模型</div>
-                  <div class="b3-label__text">选择编辑器块菜单或斜杠菜单 AI 操作使用的模型</div>
-                </div>
-                <span class="fn__space"></span>
-                <input class="b3-select fn__flex-center fn__size200" type="text" value="deepseek-v4.1-flash" readonly>
-              </div>
-            </div>
-          </div>
-
-          <div class="config-group">
-            <div class="config-title">智能体</div>
-            <div class="config-items">
-              <div class="fn__flex b3-label config-item">
-                <div class="fn__flex-1 config-item__main">
-                  <div class="config-name">默认模型</div>
-                  <div class="b3-label__text">选择智能体使用的模型</div>
-                </div>
-                <span class="fn__space"></span>
-                <input class="b3-select fn__flex-center fn__size200" type="text" value="deepseek-v4.1-flash" readonly>
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </div>
-    </section>
-
+<body class="body--win32 fn__flex-column">
+<div id="toolbar" class="toolbar fn__flex">
+  <div class="toolbar__item"><span class="toolbar__text">SiYuan</span><svg class="toolbar__svg"><use xlink:href="#iconDown"></use></svg></div>
+  <div class="toolbar__item"><svg><use xlink:href="#iconCloudSucc"></use></svg></div>
+  <div class="toolbar__item"><svg><use xlink:href="#iconCalendarPlus"></use></svg></div>
+  <div class="toolbar__item"><svg><use xlink:href="#iconRiffCard"></use></svg></div>
+  <div class="toolbar__item toolbar__item--disabled"><svg><use xlink:href="#iconBack"></use></svg></div>
+  <div class="toolbar__item toolbar__item--disabled"><svg><use xlink:href="#iconForward"></use></svg></div>
+  <div id="drag" class="fn__flex-1 fn__ellipsis">设置 - 人工智能</div>
+  <div class="toolbar__item"><svg><use xlink:href="#iconPlugin"></use></svg></div>
+  <div class="toolbar__item"><svg><use xlink:href="#iconTerminal"></use></svg></div>
+  <div class="toolbar__item"><svg><use xlink:href="#iconSearch"></use></svg></div>
+  <div class="toolbar__item"><svg><use xlink:href="#iconLight"></use></svg></div>
+  <div class="toolbar__item"><svg><use xlink:href="#iconMore"></use></svg></div>
+  <div class="fn__flex">
+    <div class="toolbar__item toolbar__item--win"><svg><use xlink:href="#iconMin"></use></svg></div>
+    <div class="toolbar__item toolbar__item--win"><svg><use xlink:href="#iconMax"></use></svg></div>
+    <div class="toolbar__item toolbar__item--win toolbar__item--close"><svg><use xlink:href="#iconClose"></use></svg></div>
   </div>
-
-  <!-- 下：智能体输入区，以及插件插在输入区下沿外侧的用量行 -->
-  <section class="shot shot--chat">
-      <div class="shot__panel">
-        <div class="agent-chat__input-area">
-          <div class="agent-chat__composer-host"></div>
-          <div class="agent-chat__buttons">
-            <div class="agent-chat__button-options">
-              <button class="agent-chat__image-upload b3-button b3-button--icon b3-button--cancel ariaLabel" aria-label="插入图片" type="button"><svg><use xlink:href="#iconImage"></use></svg></button>
-              <button class="b3-select b3-select--noborder agent-chat__permission ariaLabel" data-menu="true" type="button">
-                <svg class="agent-chat__permission-icon"><use xlink:href="#iconShieldCheck"></use></svg>
-                <span class="agent-chat__permission-label">按批准设置</span>
-              </button>
-              <span class="fn__flex-1"></span>
-              <span class="agent-chat__tokens b3-button b3-button--icon b3-button--cancel" aria-label="上下文用量">
-                <svg viewBox="0 0 24 24">
-                  <circle class="agent-chat__tokens-track" cx="12" cy="12" r="9" stroke-width="3"></circle>
-                  <circle class="agent-chat__tokens-arc" cx="12" cy="12" r="9" stroke-width="3" stroke-dasharray="6.79 56.55"></circle>
-                </svg>
-              </span>
-              <button class="b3-select b3-select--noborder agent-chat__model-picker ariaLabel" data-type="groupedModelPicker" data-group="agent" data-menu="true" type="button">
-                <svg class="agent-chat__model-picker-icon"><use xlink:href="#iconAtom"></use></svg>
-                <span class="agent-chat__model-picker-label" data-type="groupedModelPickerLabel">deepseek-v4.1-flash</span>
-              </button>
-              <button class="b3-select b3-select--noborder agent-chat__reasoning-effort ariaLabel" data-menu="true" aria-label="思考强度" type="button">
-                <svg class="agent-chat__reasoning-effort-icon"><use xlink:href="#iconBrain"></use></svg>
-                <span class="agent-chat__reasoning-effort-label">默认</span>
-              </button>
-            </div>
-            <button class="agent-chat__send b3-button b3-button--icon b3-button--text ariaLabel" aria-label="智能体发送"><svg><use xlink:href="#iconSend"></use></svg></button>
-          </div>
-        </div>
-        <div class="opencode-go-usage" tabindex="0" role="button">OpenCode Go · 5小时 12% · 周 22%</div>
-      </div>
-    </section>
-
-  </div>
-
 </div>
 
+<div class="layout">
+  <div class="dock">
+    <div class="dock__item"><svg><use xlink:href="#iconFiles"></use></svg></div>
+    <div class="dock__item"><svg><use xlink:href="#iconOutline"></use></svg></div>
+    <div class="dock__item"><svg><use xlink:href="#iconInbox"></use></svg></div>
+    <div class="dock__split"></div>
+    <div class="dock__item"><svg><use xlink:href="#iconBookmark"></use></svg></div>
+    <div class="dock__item"><svg><use xlink:href="#iconTag"></use></svg></div>
+    <div class="dock__split"></div>
+    <div class="dock__item dock__item--active"><svg><use xlink:href="#iconSparkles"></use></svg></div>
+    <div class="dock__item"><svg><use xlink:href="#iconGraph"></use></svg></div>
+  </div>
+
+  <!-- 中间：思源原生的「设置 - 人工智能」，展示插件自动创建的 OpenCode Go 提供商 -->
+  <div class="layout__center">
+    <div class="config__tab-wrap">
+      <div class="config__tab-container">
+        <div class="config-group config-group--first">
+          <div class="config-title">API 提供商</div>
+          <div class="config-items">
+            <div class="b3-label config-item" id="aiProviderCardsBlock">
+              <div class="fn__flex">
+                <div class="fn__flex-1 config-item__main">
+                  <div class="config-name">API 提供商</div>
+                  <div class="b3-label__text">为每个提供商配置支持的 API 类型与模型列表</div>
+                </div>
+                <span class="fn__space"></span>
+                <button class="b3-button b3-button--outline fn__flex-center" style="width: 140px; flex-shrink: 0;" data-action="addProvider">
+                  <svg class="b3-button__icon"><use xlink:href="#iconAdd"></use></svg>
+                  <span>添加提供商</span>
+                </button>
+              </div>
+              <div class="fn__hr"></div>
+              <div id="aiProviderCards">
+                <div class="b3-cards b3-cards--nowrap">
+                  <div class="b3-card" data-provider-id="opencode-go" data-action="openProvider">
+                    <div class="b3-card__img">
+                      <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512' viewBox='0 0 512 512' fill='none'%3E%3Crect width='512' height='512' fill='%23131010'/%3E%3Cpath d='M320 224V352H192V224H320Z' fill='%235A5858'/%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M384 416H128V96H384V416ZM320 160H192V352H320V160Z' fill='white'/%3E%3C/svg%3E" alt="OpenCode Go">
+                    </div>
+                    <div class="fn__flex-1 fn__flex-column">
+                      <div class="b3-card__info b3-card__info--left fn__flex-1">
+                        <div class="fn__ellipsis config-name">OpenCode Go</div>
+                        <div class="b3-card__desc">https://opencode.ai/zen/go/v1<br>已配置 x-opencode-session 会话头 · 6 个可用模型</div>
+                      </div>
+                    </div>
+                    <div class="b3-card__actions b3-card__actions--right">
+                      <input class="b3-switch" data-action="toggleProvider" type="checkbox" checked aria-label="启用">
+                      <button class="block__icon block__icon--show block__icon--warning ariaLabel" data-action="deleteProvider" data-position="north" aria-label="删除"><svg><use xlink:href="#iconTrashcan"></use></svg></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="config-group">
+          <div class="config-title">编辑器</div>
+          <div class="config-items">
+            <div class="fn__flex b3-label config-item">
+              <div class="fn__flex-1 config-item__main">
+                <div class="config-name">默认模型</div>
+                <div class="b3-label__text">选择编辑器块菜单或斜杠菜单 AI 操作使用的模型</div>
+              </div>
+              <span class="fn__space"></span>
+              <input class="b3-select fn__flex-center fn__size200" type="text" value="glm-5" readonly>
+            </div>
+          </div>
+        </div>
+
+        <div class="config-group">
+          <div class="config-title">智能体</div>
+          <div class="config-items">
+            <div class="fn__flex b3-label config-item">
+              <div class="fn__flex-1 config-item__main">
+                <div class="config-name">默认模型</div>
+                <div class="b3-label__text">选择智能体使用的模型</div>
+              </div>
+              <span class="fn__space"></span>
+              <input class="b3-select fn__flex-center fn__size200" type="text" value="glm-5" readonly>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 右侧：思源智能体侧栏，底部展示插件注入的 OpenCode Go 实时用量条 -->
+  <div class="layout__agent">
+    <div class="agent-header">
+      <svg><use xlink:href="#iconSparkles"></use></svg>
+      <span>智能体</span>
+      <span class="fn__flex-1"></span>
+      <svg><use xlink:href="#iconAdd"></use></svg>
+      <svg><use xlink:href="#iconMore"></use></svg>
+    </div>
+    <div class="agent-messages">
+      <div class="agent-msg agent-msg--user">帮我整理本周会议纪要里的待办项，并按优先级分组。</div>
+      <div class="agent-msg agent-msg--assistant">
+        <div class="agent-msg__meta">已思考 4 秒</div>
+        已从本周会议纪要中提取出 5 项待办任务，并按紧急程度整理为高、中、低三组写入当前文档末尾。
+      </div>
+    </div>
+    <div class="agent-chat__input-area">
+      <div class="agent-chat__composer-host">输入问题，按 Enter 发送…</div>
+      <div class="agent-chat__buttons">
+        <div class="agent-chat__button-options">
+          <button class="agent-chat__image-upload b3-button b3-button--icon b3-button--cancel ariaLabel" aria-label="插入图片" type="button"><svg><use xlink:href="#iconImage"></use></svg></button>
+          <button class="b3-select b3-select--noborder agent-chat__permission ariaLabel" data-menu="true" type="button">
+            <svg class="agent-chat__permission-icon"><use xlink:href="#iconShieldCheck"></use></svg>
+            <span class="agent-chat__permission-label">按批准</span>
+          </button>
+          <span class="fn__flex-1"></span>
+          <button class="b3-select b3-select--noborder agent-chat__model-picker ariaLabel" data-type="groupedModelPicker" data-group="agent" data-menu="true" type="button">
+            <svg class="agent-chat__model-picker-icon"><use xlink:href="#iconAtom"></use></svg>
+            <span class="agent-chat__model-picker-label" data-type="groupedModelPickerLabel">glm-5</span>
+          </button>
+          <button class="b3-select b3-select--noborder agent-chat__reasoning-effort ariaLabel" data-menu="true" aria-label="思考强度" type="button">
+            <svg class="agent-chat__reasoning-effort-icon"><use xlink:href="#iconBrain"></use></svg>
+            <span class="agent-chat__reasoning-effort-label">默认</span>
+          </button>
+        </div>
+        <button class="agent-chat__send b3-button b3-button--icon b3-button--text ariaLabel" aria-label="智能体发送"><svg><use xlink:href="#iconSend"></use></svg></button>
+      </div>
+    </div>
+    <div class="opencode-go-usage" tabindex="0" role="button">OpenCode Go · 5小时 12% · 周 22% · 月 35%</div>
+  </div>
+</div>
+
+<div id="status" class="status fn__flex">
+  <span class="status__msg">已同步</span>
+  <span class="status__counter"><span>OpenCode Go</span><span>已连接</span></span>
+</div>
+<script src="icon.js"></script>
 </body>
 </html>
